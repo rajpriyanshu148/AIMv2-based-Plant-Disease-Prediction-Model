@@ -15,6 +15,7 @@ import ssl
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DATABASE_PATH = Path(os.getenv("VERDANT_DATABASE", PROJECT_ROOT / "instance" / "verdant.sqlite3"))
 SESSION_COOKIE = "verdant_session"
 SESSION_DAYS = 30
@@ -30,20 +31,68 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _connect() -> sqlite3.Connection:
+class _ConnectionAdapter:
+    """Keep the local SQLite and hosted PostgreSQL calls behind one small API."""
+
+    def __init__(self, connection, postgres: bool):
+        self.connection = connection
+        self.postgres = postgres
+
+    def __enter__(self):
+        self.connection.__enter__()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return self.connection.__exit__(exc_type, exc_value, traceback)
+        finally:
+            self.connection.close()
+
+    def execute(self, statement: str, parameters=()):
+        if self.postgres:
+            statement = statement.replace("?", "%s")
+        return self.connection.execute(statement, parameters)
+
+    def executescript(self, script: str):
+        if not self.postgres:
+            return self.connection.executescript(script)
+        cursor = None
+        for statement in script.split(";"):
+            if statement.strip():
+                cursor = self.execute(statement)
+        return cursor
+
+    def commit(self):
+        self.connection.commit()
+
+
+def _connect() -> _ConnectionAdapter:
+    if DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        connection = psycopg.connect(
+            DATABASE_URL,
+            row_factory=dict_row,
+            connect_timeout=10,
+        )
+        return _ConnectionAdapter(connection, postgres=True)
+
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DATABASE_PATH, timeout=10)
     connection.row_factory = sqlite3.Row
-    return connection
+    return _ConnectionAdapter(connection, postgres=False)
 
 
 def initialize_auth_db() -> None:
+    id_type = "BIGSERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    user_id_type = "BIGINT" if DATABASE_URL else "INTEGER"
     with _connect() as connection:
         connection.executescript(
-            """
-            PRAGMA journal_mode=WAL;
+            f"""
+            {"" if DATABASE_URL else "PRAGMA journal_mode=WAL;"}
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {id_type},
                 name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
@@ -66,8 +115,8 @@ def initialize_auth_db() -> None:
                 created_at TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS feedback (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                id {id_type},
+                user_id {user_id_type} NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                 category TEXT NOT NULL,
                 message TEXT NOT NULL,
                 created_at TEXT NOT NULL
@@ -221,10 +270,17 @@ def verify_registration(email: str, code: str) -> tuple[dict, str]:
             )
             connection.commit()
             raise ValueError("That code does not match. Check it and try again.")
-        user_id = connection.execute(
-            "INSERT INTO users(name,email,password_hash,verified_at,created_at) VALUES(?,?,?,?,?)",
-            (challenge["name"], email, challenge["password_hash"], now.isoformat(), now.isoformat()),
-        ).lastrowid
+        insert_user = "INSERT INTO users(name,email,password_hash,verified_at,created_at) VALUES(?,?,?,?,?)"
+        if DATABASE_URL:
+            user_id = connection.execute(
+                insert_user + " RETURNING id",
+                (challenge["name"], email, challenge["password_hash"], now.isoformat(), now.isoformat()),
+            ).fetchone()["id"]
+        else:
+            user_id = connection.execute(
+                insert_user,
+                (challenge["name"], email, challenge["password_hash"], now.isoformat(), now.isoformat()),
+            ).lastrowid
         connection.execute("DELETE FROM verification_codes WHERE email = ?", (email,))
         user = connection.execute("SELECT id,name,email,verified_at,created_at FROM users WHERE id=?", (user_id,)).fetchone()
     return dict(user), create_session(int(user_id))

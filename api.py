@@ -22,6 +22,7 @@ from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
+from fastapi.staticfiles import StaticFiles
 
 from src.resnet50_predictor import ResNet50Predictor
 from src import auth_store
@@ -260,3 +261,10 @@ async def predict(request: Request, file: UploadFile = File(...)):
         "filename": Path(file.filename or "leaf-image").name,
         "latency_ms": round((time.perf_counter() - started) * 1000, 1),
     }
+
+
+# In production, serve the compiled React app from this same origin so API calls
+# and secure session cookies do not require cross-origin configuration.
+frontend_dist = Path(__file__).resolve().parent / "frontend" / "dist"
+if frontend_dist.is_dir():
+    app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
