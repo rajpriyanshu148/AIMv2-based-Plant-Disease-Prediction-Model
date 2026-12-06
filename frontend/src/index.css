@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  color: #20312a;
+  background: #f2f3ed;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+
+  --background: oklch(0.966 0.009 112);
+  --foreground: oklch(0.245 0.029 157);
+  --card: oklch(0.99 0.006 111);
+  --card-foreground: oklch(0.245 0.029 157);
+  --popover: oklch(0.99 0.006 111);
+  --popover-foreground: oklch(0.245 0.029 157);
+  --primary: oklch(0.39 0.066 157);
+  --primary-foreground: oklch(0.97 0.009 112);
+  --secondary: oklch(0.925 0.023 113);
+  --secondary-foreground: oklch(0.3 0.048 157);
+  --muted: oklch(0.94 0.013 111);
+  --muted-foreground: oklch(0.53 0.03 153);
+  --accent: oklch(0.9 0.075 121);
+  --accent-foreground: oklch(0.32 0.07 148);
+  --destructive: oklch(0.58 0.2 28);
+  --border: oklch(0.88 0.018 113);
+  --input: oklch(0.88 0.018 113);
+  --ring: oklch(0.62 0.084 145);
+  --radius: 0.8rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 360px; scroll-behavior: smooth; }
+body { min-width: 360px; min-height: 100vh; margin: 0; }
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+::selection { color: #f7f8f2; background: #5d8065; }

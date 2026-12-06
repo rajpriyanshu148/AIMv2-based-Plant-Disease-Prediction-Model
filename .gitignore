@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+instance/
+.env
+dataset/
+outputs/
+.work_artifacts/
+frontend/node_modules/
+frontend/dist/
+*.sqlite3
+.env.*
+!.env.example

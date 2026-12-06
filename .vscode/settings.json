@@ -1,0 +1,5 @@
+{
+    "git.ignoreLimitWarning": true,
+    "r.lsp.promptToInstall": false,
+    "python.terminal.useEnvFile": true
+}
