@@ -29,7 +29,7 @@ import {
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import './app.css'
+import './App.css'
 
 type PredictionAlternative = {
   class_name: string

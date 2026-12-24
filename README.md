@@ -185,15 +185,22 @@ Without SMTP settings, account registration returns an email-verification-unavai
 
 ## ☁️ Deployment status
 
-Deployment preparation targets Google Cloud Run with Supabase PostgreSQL:
+The repository includes both a production [`Dockerfile`](Dockerfile) (building the React frontend and serving it from FastAPI on the same origin) and a Render Blueprint ([`render.yaml`](render.yaml)).
 
-- `Dockerfile` builds the React frontend and CPU inference API.
-- Set `DATABASE_URL` to the Supabase **Session pooler** connection string with SSL enabled.
-- Configure SMTP credentials and `VERDANT_CODE_SECRET` as private service secrets.
-- Set `VERDANT_COOKIE_SECURE=true` and configure `VERDANT_ADMIN_EMAIL` before enabling public sign-ups.
-- Use Cloud Run request-based billing with minimum instances set to zero and a low maximum instance count.
+### Deploy on Render
 
-The service has **not yet been deployed**. Google Cloud requires a billing account to use Cloud Run, even within its free tier, and usage beyond free quotas can be charged. Supabase Free projects may pause after seven days of low activity. Review the current [Cloud Run pricing and free quota](https://cloud.google.com/run/pricing), [Google Cloud Free Tier terms](https://docs.cloud.google.com/free/docs/free-cloud-features), and [Supabase pause policy](https://supabase.com/docs/guides/platform/free-project-pausing).
+1. In Render, choose **New → Blueprint** (or **New → Web Service → Docker**) and connect this GitHub repository.
+2. Render detects `render.yaml`, builds the Docker image on the `free` plan, checks `GET /api/health`, and generates `VERDANT_CODE_SECRET` with `VERDANT_COOKIE_SECURE=true`.
+3. In the Render **Environment** tab, add any private/optional variables:
+   - `DATABASE_URL` — PostgreSQL connection string (e.g., Supabase Session pooler or Render Postgres with SSL). Without it, SQLite storage is ephemeral across restarts/redeploys.
+   - `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` — required to enable email OTP account registration.
+   - `VERDANT_ADMIN_EMAIL` — optional owner email for `GET /api/admin/users`.
+
+> **Memory note:** Render's Free web service has 512 MB RAM and spins down after inactivity. Running CPU PyTorch with the ResNet-50 checkpoint is tight on 512 MB; upgrade to a larger instance if you observe out-of-memory restarts under load.
+
+### Google Cloud Run alternative
+
+You can also deploy the same `Dockerfile` to Google Cloud Run with Supabase PostgreSQL by setting `DATABASE_URL`, SMTP secrets, `VERDANT_CODE_SECRET`, `VERDANT_COOKIE_SECURE=true`, and `VERDANT_ADMIN_EMAIL` as service environment variables/secrets. Review the current [Cloud Run pricing and free quota](https://cloud.google.com/run/pricing), [Google Cloud Free Tier terms](https://docs.cloud.google.com/free/docs/free-cloud-features), and [Supabase pause policy](https://supabase.com/docs/guides/platform/free-project-pausing).
 
 ## 📁 Project documents
 

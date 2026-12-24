@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: verdant-plant-disease
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: VERDANT_COOKIE_SECURE
+        value: "true"
+      - key: VERDANT_CODE_SECRET
+        generateValue: true
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_STARTTLS
+        value: "true"
+      - key: SMTP_SSL
+        value: "false"
+      # Add these optional/private variables in the Render Dashboard (Environment tab):
+      # - DATABASE_URL (PostgreSQL URL; blank uses ephemeral local SQLite)
+      # - VERDANT_ADMIN_EMAIL (owner account email for /api/admin/users)
+      # - SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM (required for email OTP sign-up)
