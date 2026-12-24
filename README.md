@@ -13,7 +13,7 @@ Plant disease classification on PlantVillage (38 classes) using a frozen AIMv2-L
 
 An image-based plant disease recognition project combining a 38-class ResNet-50 model with an immersive field journal and plant guide.
 
-[Explore the project](#-project-at-a-glance) · [Run locally](#-run-locally) · [Model results](#-model-and-validation) · [Deployment](#-deployment-status)
+[Live demo](https://verdant-plant-disease.onrender.com) · [Explore the project](#-project-at-a-glance) · [Run locally](#-run-locally) · [Model results](#-model-and-validation) · [Deployment](#-deployment-status)
 
 <br />
 
@@ -185,7 +185,9 @@ Without SMTP settings, account registration returns an email-verification-unavai
 
 ## ☁️ Deployment status
 
-The repository includes both a production [`Dockerfile`](Dockerfile) (building the React frontend and serving it from FastAPI on the same origin) and a Render Blueprint ([`render.yaml`](render.yaml)).
+**Live on Render:** [https://verdant-plant-disease.onrender.com](https://verdant-plant-disease.onrender.com) (health check: [`/api/health`](https://verdant-plant-disease.onrender.com/api/health))
+
+The repository includes both a production [`Dockerfile`](Dockerfile) (building the React frontend and serving it from FastAPI on the same origin) and a Render Blueprint ([`render.yaml`](render.yaml)). Auto-deploy is enabled on pushes to `main`.
 
 ### Deploy on Render
 
